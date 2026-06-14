@@ -107,11 +107,12 @@ function draw() {
   }
 
   // horizon
+  const headingRad = store.heading * Math.PI / 180
   ctx.strokeStyle = 'rgba(0,200,100,0.3)'
   ctx.lineWidth = 2
   ctx.beginPath()
   for (let az = 0; az <= 360; az += 5) {
-    const azRad = az * Math.PI / 180
+    const azRad = az * Math.PI / 180 - headingRad
     const r = (Math.PI / 2) * scale * 0.45
     const x = cx + store.panX + r * Math.sin(azRad)
     const y = cy + store.panY - r * Math.cos(azRad)
@@ -119,6 +120,19 @@ function draw() {
   }
   ctx.closePath()
   ctx.stroke()
+
+  // azimuth labels (N/E/S/W)
+  for (const az of [0, 90, 180, 270]) {
+    const [lx, ly, label] = store.getAzimuthLabel(az, cx, cy, scale)
+    const isNorth = az === 0
+    ctx.fillStyle = isNorth ? 'rgba(255,80,80,0.9)' : 'rgba(100,255,150,0.8)'
+    ctx.font = `bold ${14 * store.zoom}px system-ui`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, lx, ly)
+  }
+  ctx.textAlign = 'start'
+  ctx.textBaseline = 'alphabetic'
 
   // constellation labels
   if (store.showLabels) {
